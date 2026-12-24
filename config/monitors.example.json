@@ -1,0 +1,96 @@
+{
+  "branding": {
+    "title": "LocalSrv Status",
+    "subtitle": "Live Infrastructure Telemetry & Service Health",
+    "announcement": null
+  },
+  "privacy": {
+    "exposeHostname": false,
+    "exposeIpAddresses": false,
+    "exposeMountPaths": false,
+    "exposeProbeTargets": false
+  },
+  "thresholds": {
+    "cpuWarnPercent": 80,
+    "cpuCriticalPercent": 92,
+    "memoryWarnPercent": 82,
+    "memoryCriticalPercent": 93,
+    "diskWarnPercent": 80,
+    "diskCriticalPercent": 90,
+    "sslWarnDays": 14
+  },
+  "discovery": {
+    "systemd": {
+      "enabled": true,
+      "mode": "allowlist",
+      "units": [
+        { "unit": "nginx.service", "name": "Nginx Reverse Proxy", "project": "Core Edge" },
+        { "unit": "caddy.service", "name": "Caddy Web Server", "project": "Core Edge" },
+        { "unit": "postgresql.service", "name": "PostgreSQL Database", "project": "Data Layer" },
+        { "unit": "redis-server.service", "name": "Redis Cache", "project": "Data Layer" },
+        { "unit": "docker.service", "name": "Docker Engine", "project": "Container Runtime" }
+      ],
+      "denylist": ["ssh.service", "sshd.service", "ufw.service", "fail2ban.service"]
+    },
+    "docker": {
+      "enabled": true,
+      "mode": "denylist",
+      "requirePublicLabel": false,
+      "allowlist": [],
+      "denylist": ["watchtower", "portainer", "adminer", "phpmyadmin", "vault"],
+      "defaultProject": "Docker Services",
+      "aliases": {}
+    },
+    "pm2": {
+      "enabled": true,
+      "mode": "denylist",
+      "allowlist": [],
+      "denylist": ["secret-worker", "internal-cron"],
+      "defaultProject": "Node.js Apps",
+      "aliases": {}
+    }
+  },
+  "projects": [
+    {
+      "id": "platform-core",
+      "name": "Status Platform",
+      "description": "Self-hosted observability & health API endpoints",
+      "monitors": [
+        {
+          "id": "self-api-health",
+          "name": "Status API Gateway",
+          "type": "http",
+          "target": "http://127.0.0.1:${PORT:-3080}/api/health",
+          "timeoutMs": 3000,
+          "degradedLatencyMs": 450,
+          "expectedStatus": [200]
+        },
+        {
+          "id": "self-tcp-port",
+          "name": "Web Server Socket",
+          "type": "tcp",
+          "host": "127.0.0.1",
+          "port": "${PORT:-3080}",
+          "timeoutMs": 2000,
+          "degradedLatencyMs": 200
+        }
+      ]
+    },
+    {
+      "id": "network-connectivity",
+      "name": "Outbound & DNS Reachability",
+      "description": "Verifies host DNS resolver and upstream TLS connectivity",
+      "monitors": [
+        {
+          "id": "dns-cloudflare",
+          "name": "DNS Resolution Check",
+          "type": "dns",
+          "hostname": "cloudflare.com",
+          "recordType": "A",
+          "timeoutMs": 3000,
+          "degradedLatencyMs": 600
+        }
+      ]
+    }
+  ]
+}

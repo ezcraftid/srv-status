@@ -1,0 +1,27 @@
+{
+  "name": "localsrv-status",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Portable, auto-adapting Linux server telemetry and public service status web application built with Node.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace=@localsrv/server run dev",
+    "dev:web": "npm --workspace=@localsrv/web run dev",
+    "build": "npm --workspace=@localsrv/web run build",
+    "start": "npm --workspace=@localsrv/server run start",
+    "test": "npm --workspace=@localsrv/server run test",
+    "lint": "eslint packages/server/src packages/server/test packages/web/src"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0"
+  }
+}
